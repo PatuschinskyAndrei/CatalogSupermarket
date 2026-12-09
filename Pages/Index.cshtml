@@ -1,13 +1,43 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Acasa";
+    ViewData["Title"] = "Acasa - FreshMarket";
 }
-<div class="text-center mt-3">
-    <h1 class="display-4 fw-bold">Noul Catalog Online</h1>
-    <p class="lead">Răsfoiește ofertele noastre speciale direct de pe site.</p>
 
-    <div class="d-flex justify-content-center mt-4">
-        <img src="~/imagini/catalog_banner.png" alt="Banner Principal" class="img-fluid w-75 shadow-lg rounded border" />
+<div class="container mt-4">
+    <div class="row align-items-center bg-white rounded shadow-lg overflow-hidden border">
+        <div class="col-md-5 p-5">
+            <span class="badge bg-danger mb-2">NOU</span>
+            <h1 class="display-5 fw-bold text-dark">Răsfoiește noul catalog online!</h1>
+            <p class="lead text-muted">Descoperă ofertele noastre de fidelitate și prețurile imbatabile la produsele tale preferate.</p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
+                <a asp-page="/Categorii" class="btn btn-success btn-lg px-4 me-md-2">Vezi Categorii</a>
+                <a asp-page="/Branduri" class="btn btn-outline-secondary btn-lg px-4">Branduri Proprii</a>
+            </div>
+        </div>
+        <div class="col-md-7 p-0">
+            <img src="~/imagini/catalog_banner.png" class="img-fluid w-100" alt="Noul Catalog" style="object-fit: cover; min-height: 400px;">
+        </div>
+    </div>
+
+    <div class="row mt-5 text-center">
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light">
+                <h4 class="text-success">Livrare Rapidă</h4>
+                <p class="small text-muted">Comandă online și primești produsele la ușă în 60 de minute.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light">
+                <h4 class="text-success">Garanția Prospețimii</h4>
+                <p class="small text-muted">Produse bio și legume culese în fiecare dimineață.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light">
+                <h4 class="text-success">Puncte de Fidelitate</h4>
+                <p class="small text-muted">Fiecare leu cheltuit îți aduce puncte cadou în profil.</p>
+            </div>
+        </div>
     </div>
 </div>

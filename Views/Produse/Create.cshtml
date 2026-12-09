@@ -1,0 +1,46 @@
+﻿@model CatalogSupermarket.Models.Produs
+
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Adaugă în Inventar";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Adaugă Produs Nou</h4>
+                </div>
+                <div class="card-body">
+                    <form action="/Produse/Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        @* Linia de mai jos previne eroarea de Foreign Key prin setarea unei categorii implicite *@
+                        <input type="hidden" name="CategorieId" value="1" />
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Nume Produs</label>
+                            <input name="Nume" class="form-control" required placeholder="Ex: Mere proaspete" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Preț (lei)</label>
+                            <input name="Pret" class="form-control" type="number" step="0.01" required />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Stoc inițial</label>
+                            <input name="Stoc" class="form-control" type="number" required />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">Salvează în Baza de Date</button>
+                            <a href="/Produse" class="btn btn-light border">Anulează</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

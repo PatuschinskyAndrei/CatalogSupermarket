@@ -1,13 +1,50 @@
 ﻿@page
-@model CategoriiModel
+@model CatalogSupermarket.Pages.CategoriiModel
 @{
-    ViewData["Title"] = "Categorii";
+    ViewData["Title"] = "Categorii Produse";
 }
-<div class="text-center mt-3">
-    <h1 class="display-4">Categorii Produse</h1>
-    <p class="lead">Ghidul nostru vizual pentru o dietă echilibrată și sănătoasă.</p>
 
-    <div class="mt-4">
-        <img src="~/imagini/branduri.jpeg" alt="Ghid Alimentar" class="img-fluid border shadow" style="max-height: 600px;" />
+<div class="container mt-4">
+    <div class="row mb-5 align-items-center bg-light p-4 rounded shadow-sm">
+        <div class="col-md-6">
+            <h2 class="display-5 fw-bold text-success">Ghidul Nutrițional</h2>
+            <p class="lead">Folosește categoriile noastre pentru a asigura o dietă echilibrată familiei tale, bazată pe grupele alimentare esențiale.</p>
+        </div>
+        <div class="col-md-6 text-center">
+            <img src="~/imagini/branduri.jpeg" class="img-fluid rounded border shadow" alt="Ghid Categorii" style="max-height: 350px;">
+        </div>
     </div>
-</div>s
+
+    <h3 class="mb-4 text-center">Răsfoiește Raioanele</h3>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card h-100 border-success shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">🍎 Fructe & Legume</h5>
+                    <p class="card-text small">Sursa ta zilnică de vitamine, direct de la producători.</p>
+                    <a href="#" class="btn btn-success btn-sm">Vezi Raion</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 border-primary shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">🥛 Lactate & Brânzeturi</h5>
+                    <p class="card-text small">Lapte proaspăt și selecție de brânzeturi artizanale.</p>
+                    <a href="#" class="btn btn-primary btn-sm">Vezi Raion</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 border-danger shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">🥩 Măcelărie</h5>
+                    <p class="card-text small">Carne proaspătă și preparate cu origine controlată.</p>
+                    <a href="#" class="btn btn-danger btn-sm">Vezi Raion</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

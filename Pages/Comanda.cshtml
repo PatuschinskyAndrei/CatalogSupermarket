@@ -1,9 +1,52 @@
 ﻿@page
-@model ComandaModel
+@model CatalogSupermarket.Pages.ComandaModel
 @{
-    ViewData["Title"] = "Comanda";
+    ViewData["Title"] = "Cum Comanzi Online";
 }
-<div class="text-center">
-    <h1 class="display-4">Comandă Online</h1>
-    <p>Ghid pentru cumpărături online.</p>
+
+<div class="container mt-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold text-primary">Comandă Simplu și Rapid</h2>
+        <p class="lead">Urmează cei 4 pași de mai jos pentru a primi produsele tale preferate direct la ușă.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="display-4 text-primary mb-3">1</div>
+                <h5>Alege Produsele</h5>
+                <p class="small text-muted">Răsfoiește catalogul și adaugă în coș tot ce ai nevoie.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="display-4 text-primary mb-3">2</div>
+                <h5>Finalizează Plata</h5>
+                <p class="small text-muted">Plătește în siguranță cu cardul sau alege plata la livrare.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="display-4 text-primary mb-3">3</div>
+                <h5>Noi Pregătim</h5>
+                <p class="small text-muted">Personalul nostru alege cele mai proaspete produse pentru tine.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="display-4 text-primary mb-3">4</div>
+                <h5>Livrare Rapidă</h5>
+                <p class="small text-muted">Curierul ajunge la tine în maximum 60 de minute.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="rounded-4 overflow-hidden shadow-lg border border-5 border-white">
+                <img src="~/imagini/comanda_online.jpeg" class="w-100" style="max-height: 400px; object-fit: cover;"
+                     alt="Livrare Online" onerror="this.src='https://via.placeholder.com/1200x400?text=Imagine+Comanda+Online+Aici'">
+            </div>
+        </div>
+    </div>
 </div>

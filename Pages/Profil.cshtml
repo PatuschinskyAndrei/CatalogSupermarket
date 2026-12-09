@@ -1,11 +1,47 @@
 ﻿@page
-@model ProfilModel
+@model CatalogSupermarket.Pages.ProfilModel
 @{
-    ViewData["Title"] = "Profil";
+    ViewData["Title"] = "Profilul Meu";
 }
-<div class="text-center">
-    <h1 class="display-4">Profilul Meu</h1>
-    <hr />
-    <h3>Nume: Popescu Ion</h3>
-    <p>Email: ion.popescu@gmail.com</p>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-success py-4 text-center">
+                    <img src="~/imagini/profil_user.jpeg" class="rounded-circle border border-4 border-white shadow"
+                         style="width: 120px; height: 120px; object-fit: cover;" alt="Avatar"
+                         onerror="this.src='https://via.placeholder.com/120/cccccc/ffffff?text=User'">
+                </div>
+                <div class="card-body p-5">
+                    <h2 class="text-center fw-bold mb-4">Informații Cont</h2>
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-sm-4 fw-bold text-muted">Nume Complet:</div>
+                        <div class="col-sm-8 fw-bold text-dark">Popescu Ion</div>
+                    </div>
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-sm-4 fw-bold text-muted">Adresă Email:</div>
+                        <div class="col-sm-8 text-primary">ion.popescu@gmail.com</div>
+                    </div>
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-sm-4 fw-bold text-muted">Membru din:</div>
+                        <div class="col-sm-8">01 Martie 2026</div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-sm-4 fw-bold text-muted">Puncte Fidelitate:</div>
+                        <div class="col-sm-8"><span class="badge bg-warning text-dark fs-6">450 Puncte</span></div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                        <button class="btn btn-outline-success px-4" type="button">Editează Profil</button>
+                        <button class="btn btn-danger px-4" type="button">Deconectare</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

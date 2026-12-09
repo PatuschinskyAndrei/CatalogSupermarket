@@ -3,14 +3,20 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FreshMarket</title>
+    <title>@ViewData["Title"] - CatalogSupermarket</title>
+    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CatalogSupermarket.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-success border-bottom mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-success border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand fw-bold" asp-page="/Index">FRESH MARKET</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Index">Acasă</a></li>
@@ -19,13 +25,14 @@
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Suport">Serviciul Clienți</a></li>
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Comanda">Comandă Online</a></li>
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Feedback">Feedback</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="/Produse">Gestiune Produse</a></li>
                     </ul>
                     <div class="navbar-text d-flex align-items-center">
                         <div class="me-3 text-end" style="line-height: 1.1;">
                             <span class="d-block fw-bold text-white">Popescu Ion</span>
                             <small class="text-white-50">ion.popescu@gmail.com</small>
                         </div>
-                        <a class="btn btn-warning btn-sm fw-bold" asp-page="/Profil">Profil</a>
+                        <a class="btn btn-warning btn-sm" asp-page="/Profil">Profil</a>
                     </div>
                 </div>
             </div>
@@ -36,5 +43,17 @@
             @RenderBody()
         </main>
     </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - CatalogSupermarket - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
