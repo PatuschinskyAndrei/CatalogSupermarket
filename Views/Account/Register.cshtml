@@ -4,33 +4,38 @@
 
 <div class="row justify-content-center mt-5">
     <div class="col-md-5">
-        <div class="card shadow border-0">
+        <div class="card shadow border-0 rounded-4">
             <div class="card-body p-4">
                 <h3 class="text-center fw-bold text-success mb-4">CONT NOU</h3>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger small py-2">Verificați datele introduse.</div>
+                }
 
                 <form asp-action="Register" asp-controller="Account" method="post">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Nume Utilizator</label>
-                        <input name="username" class="form-control border-warning" required />
+                        <label class="form-label fw-bold text-muted">Nume Complet</label>
+                        <input name="numeComplet" type="text" class="form-control border-warning rounded-3" placeholder="Ex: Popescu Ion" required />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Adresă Email</label>
-                        <input name="email" type="email" class="form-control border-warning" required />
+                        <label class="form-label fw-bold text-muted">Adresă Email</label>
+                        <input name="email" type="email" class="form-control border-warning rounded-3" placeholder="nume@exemplu.com" required />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Parolă</label>
-                        <input name="password" type="password" class="form-control border-warning" required />
+                        <label class="form-label fw-bold text-muted">Parolă</label>
+                        <input name="password" type="password" class="form-control border-warning rounded-3" placeholder="Minim 6 caractere" required />
                     </div>
 
                     <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark">CREEAZĂ CONTUL</button>
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark rounded-pill shadow-sm">CREEAZĂ CONTUL</button>
                     </div>
                 </form>
             </div>
             <div class="card-footer bg-transparent text-center border-0 pb-4">
-                <a asp-action="Login" class="text-muted small text-decoration-none">Ai deja cont? Loghează-te aici</a>
+                <a asp-action="Login" asp-controller="Account" class="text-muted small text-decoration-none">Ai deja cont? Loghează-te aici</a>
             </div>
         </div>
     </div>

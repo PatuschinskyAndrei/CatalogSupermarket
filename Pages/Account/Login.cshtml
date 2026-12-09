@@ -1,9 +1,7 @@
-﻿@page "/Account/Login"
-@model CatalogSupermarket.Pages.Account.LoginModel
+﻿@model CatalogSupermarket.Models.LoginViewModel
 @{
     Layout = null;
 }
-
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -13,15 +11,15 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
-        body {
-            background: linear-gradient(135deg, #00a651 0%, #007d3d 100%);
-            min-height: 100vh;
-        }
+            body {
+                background: linear-gradient(135deg, #00a651 0%, #007d3d 100%);
+                min-height: 100vh;
+            }
 
-        .login-card {
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-        }
+            .login-card {
+                border-radius: 20px;
+                box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            }
     </style>
 </head>
 <body class="d-flex align-items-center">
@@ -33,20 +31,30 @@
                         <i class="bi bi-cart4 text-success fs-1"></i>
                         <h3 class="fw-bold text-success mt-2">FRESH MARKET</h3>
                     </div>
-                    <form method="post">
-                        <div asp-validation-summary="All" class="text-danger small"></div>
+                    
+                    <form asp-controller="Account" asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3 text-center fw-bold"></div>
+                        
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-muted">EMAIL</label>
-                            <input asp-for="Input.Email" class="form-control bg-light border-0" required>
+                            <input asp-for="Email" class="form-control bg-light border-0" required>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
                         <div class="mb-4">
                             <label class="form-label small fw-bold text-muted">PAROLĂ</label>
-                            <input asp-for="Input.Password" type="password" class="form-control bg-light border-0" required>
+                            <input asp-for="Password" type="password" class="form-control bg-light border-0" required>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
+                        
+                        <input type="hidden" asp-for="RememberMe" value="false" />
+
                         <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm rounded-3">CONECTARE</button>
                     </form>
+                    
                     <div class="text-center mt-3">
-                        <a href="/Account/Register" class="text-muted small">Nu ai cont? Înregistrează-te</a>
+                        <a asp-controller="Account" asp-action="Register" class="text-muted small">Nu ai cont? Înregistrează-te</a>
                     </div>
                 </div>
             </div>

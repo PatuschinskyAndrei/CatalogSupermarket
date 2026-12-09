@@ -1,11 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using CatalogSupermarket.Models;
 using CatalogSupermarket.Services;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using CatalogSupermarket.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CatalogSupermarket.Pages
 {
+    [Authorize(Policy = "RequireAdministratorRole")]
     public class GestiuneProduseModel : PageModel
     {
         private readonly IProdusService _produsService;
@@ -39,21 +47,18 @@ namespace CatalogSupermarket.Pages
                 return Page();
             }
 
-            // MODIFICAT: AdaugaAsync în loc de AddAsync
             await _produsService.AdaugaAsync(ProdusNou);
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            // MODIFICAT: StergeAsync în loc de DeleteAsync
             await _produsService.StergeAsync(id);
             return RedirectToPage();
         }
 
         private async Task IncarcaDateAsync()
         {
-            // MODIFICAT: GetToateAsync în loc de GetAllAsync
             Produse = await _produsService.GetToateAsync();
             CategoriiExistente = await _categorieService.GetToateAsync();
             ProducatoriExistenti = await _producatorService.GetToateAsync();

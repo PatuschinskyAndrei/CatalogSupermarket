@@ -1,6 +1,5 @@
-﻿@page
-@{
-    Layout = null; // Nu afișăm navba-ul pe pagina de login
+﻿@{
+    Layout = null; // Nu afișăm navbar-ul pe pagina de login
 }
 <!DOCTYPE html>
 <html>
@@ -10,34 +9,40 @@
 </head>
 <body class="bg-light">
     <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
-        <div class="card shadow p-4" style="width: 400px; border-radius: 15px;">
-            <h3 class="text-center fw-bold text-success mb-4">FRESH MARKET</h3>
-            <form id="loginForm">
+        <div class="card shadow p-4 border-0" style="width: 400px; border-radius: 15px;">
+            <div class="text-center mb-4">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 60px; height: 60px;">
+                    <i class="bi bi-box-arrow-in-right fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-success">FRESH MARKET</h3>
+            </div>
+            
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger small py-2 text-center">Date de conectare incorecte.</div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Email</label>
-                    <input type="email" id="loginEmail" class="form-control" value="ion.popescu@gmail.com" required>
+                    <label class="form-label small fw-bold text-muted">Email</label>
+                    <input name="email" type="email" class="form-control rounded-3" value="ion.popescu@gmail.com" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Parolă</label>
-                    <input type="password" id="loginPass" class="form-control" value="123456" required>
+                    <label class="form-label small fw-bold text-muted">Parolă</label>
+                    <input name="password" type="password" class="form-control rounded-3" value="123456" required>
                 </div>
-                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">CONECTARE</button>
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="rememberMe" value="true" class="form-check-input" id="rememberCheck">
+                    <label class="form-check-label small text-muted" for="rememberCheck">Ține-mă minte</label>
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill shadow-sm">CONECTARE</button>
             </form>
+            
+            <div class="mt-4 text-center">
+                <a asp-action="Register" asp-controller="Account" class="small text-success text-decoration-none fw-bold">Nu ai cont? Înregistrează-te</a>
+            </div>
         </div>
     </div>
-
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            // Simulează salvarea sesiunii
-            const user = {
-                nume: "Popescu Ion",
-                email: document.getElementById('loginEmail').value,
-                puncte: localStorage.getItem('freshmarket_puncte') || 366
-            };
-            localStorage.setItem('freshmarket_user', JSON.stringify(user));
-            window.location.href = '/Index'; // Mergi la magazin
-        });
-    </script>
 </body>
 </html>

@@ -9,13 +9,11 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <!-- 1. LISTA PRODUSE -->
             <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
                 <h5 class="fw-bold mb-4">Produsele tale</h5>
                 <div id="cart-list-container"></div>
             </div>
 
-            <!-- 2. VOUCHERE -->
             <div class="bg-white p-4 rounded-4 shadow-sm border mb-4 border-warning">
                 <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-ticket-perforated"></i> Aplică Voucher Reducere</h5>
                 <div class="d-flex gap-2">
@@ -27,14 +25,13 @@
                 <div id="voucher-status" class="mt-2 small fw-bold" style="display:none;"></div>
             </div>
 
-            <!-- 3. METODĂ DE PLATĂ & LIVRARE -->
             <div class="bg-white p-4 rounded-4 shadow-sm border">
                 <h5 class="fw-bold mb-4">Metodă de Plată & Livrare</h5>
                 <div class="mb-4">
                     <label class="form-label fw-bold small text-muted">Adresă de Livrare</label>
                     <input type="text" id="adresaLivrare" class="form-control rounded-3" placeholder="Strada, Număr, Oraș...">
                 </div>
-                
+
                 <div class="row g-3">
                     <div class="col-md-6">
                         <input type="radio" class="btn-check" name="plata" id="plataCash" value="cash" checked onclick="window.toggleCard(false)">
@@ -46,7 +43,6 @@
                     </div>
                 </div>
 
-                <!-- ZONA DATE CARD (Ascunsă implicit) -->
                 <div id="zonaCard" style="display: none;" class="mt-4 p-3 bg-light rounded-3 border">
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Număr Card</label>
@@ -66,7 +62,6 @@
             </div>
         </div>
 
-        <!-- 4. SUMAR PLATĂ -->
         <div class="col-lg-4">
             <div class="bg-light p-4 rounded-4 shadow-sm border sticky-top" style="top: 20px;">
                 <h5 class="fw-bold mb-3">Sumar Plată</h5>
@@ -93,9 +88,9 @@
 
 @section Scripts {
     <script>
-        const getCartKey = () => "cart_@userEmail";
+        // MODIFICAT: Sincronizare perfectă a cheii folosind direct funcția globală din Layout
+        const getCartKey = () => typeof window.getActiveCartKey === "function" ? window.getActiveCartKey() : "cart_@userEmail";
 
-        // Funcție pentru afișarea/ascunderea zonei de card
         window.toggleCard = function(show) {
             const zona = document.getElementById('zonaCard');
             if (zona) zona.style.display = show ? 'block' : 'none';
@@ -122,7 +117,6 @@
                 if (item.cantitate <= 0) cart = cart.filter(p => p.id != id);
                 localStorage.setItem(getCartKey(), JSON.stringify(cart));
                 window.randeazaPaginaComanda();
-                if(window.actualizeazaBadge) window.actualizeazaBadge();
             }
         };
 
@@ -131,7 +125,6 @@
             cart = cart.filter(p => p.id != id);
             localStorage.setItem(getCartKey(), JSON.stringify(cart));
             window.randeazaPaginaComanda();
-            if(window.actualizeazaBadge) window.actualizeazaBadge();
         };
 
         window.randeazaPaginaComanda = function() {
@@ -150,7 +143,9 @@
                 document.getElementById('subtotal-val').innerText = '0.00 lei';
                 document.getElementById('reducere-val').innerText = '-0.00 lei';
                 document.getElementById('total-val').innerText = '0.00 lei';
-                if(window.actualizeazaBadge) window.actualizeazaBadge();
+
+                // MODIFICAT: Forțăm sincronizarea badge-ului când coșul devine gol
+                if (typeof window.actualizeazaBadge === "function") window.actualizeazaBadge();
                 return;
             }
 
@@ -185,6 +180,11 @@
             document.getElementById('subtotal-val').innerText = subtotal.toFixed(2) + ' lei';
             document.getElementById('reducere-val').innerText = "-" + reducereTotal.toFixed(2) + " lei";
             document.getElementById('total-val').innerText = (subtotal - reducereTotal).toFixed(2) + ' lei';
+
+            // MODIFICAT: Forțăm actualizarea badge-ului din navbar de fiecare dată când se randează sau se modifică coșul
+            if (typeof window.actualizeazaBadge === "function") {
+                window.actualizeazaBadge();
+            }
         };
 
         window.trimiteComanda = async function() {
@@ -206,7 +206,7 @@
 
                 if (response.ok) {
                     localStorage.removeItem(getCartKey());
-                    if(window.actualizeazaBadge) window.actualizeazaBadge();
+                    if (typeof window.actualizeazaBadge === "function") window.actualizeazaBadge();
                     window.location.href = '/Profil';
                 } else {
                     alert("Eroare la trimiterea comenzii.");
@@ -216,7 +216,6 @@
             }
         };
 
-        // Încărcare vouchere la start
         async function initVouchere() {
             try {
                 const res = await fetch('/Produse/GetVouchereActive');

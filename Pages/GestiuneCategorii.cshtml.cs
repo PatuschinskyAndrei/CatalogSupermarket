@@ -1,10 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using CatalogSupermarket.Models;
 using CatalogSupermarket.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CatalogSupermarket.Pages
 {
+    [Authorize(Policy = "RequireAdministratorRole")]
     public class GestiuneCategoriiModel : PageModel
     {
         private readonly ICategorieService _categorieService;

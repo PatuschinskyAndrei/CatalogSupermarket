@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using CatalogSupermarket.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var currentUser = User.Identity?.IsAuthenticated == true ? await UserManager.GetUserAsync(User) : null;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -22,7 +29,7 @@
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Index">Acasă</a></li>
                         <li class="nav-item"><a class="nav-link text-white" asp-controller="Categorii" asp-action="Index">Categorii</a></li>
 
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Administrator"))
                         {
                             <li class="nav-item"><a class="nav-link text-white" asp-page="/GestiuneProduse">Gestiune Produse</a></li>
                         }
@@ -42,20 +49,26 @@
                             <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
                         </a>
 
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.Identity?.IsAuthenticated == true && currentUser != null)
                         {
-                            <div class="me-3 text-end" style="line-height: 1.1;">
-                                <span class="d-block fw-bold text-white">@User.Identity.Name</span>
-                                <small class="text-white-50">Utilizator Conectat</small>
+                            <div class="d-flex align-items-center me-3">
+                                <img id="nav-avatar-img" src="@(string.IsNullOrEmpty(currentUser.ImagineProfilUrl) ? "/imagini/default-avatar.png" : currentUser.ImagineProfilUrl)"
+                                     class="rounded-circle me-2 border border-white" style="width: 35px; height: 35px; object-fit: cover;" alt="Avatar" />
+
+                                <div class="text-end" style="line-height: 1.1;">
+                                    <span class="d-block fw-bold text-white">@currentUser.NumeComplet</span>
+                                    <small class="text-white-50">Utilizator Conectat</small>
+                                </div>
                             </div>
                             <a class="btn btn-warning btn-sm me-2" asp-page="/Profil">Profil</a>
-                            <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
+                            <form class="form-inline m-0" asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
                             </form>
                         }
                         else
                         {
-                            <a class="btn btn-outline-light btn-sm" asp-page="/Account/Login">Conectare</a>
+                            <a class="btn btn-outline-light btn-sm me-2" asp-action="Login" asp-controller="Account">Conectare</a>
+                            <a class="btn btn-light btn-sm text-success fw-bold" asp-action="Register" asp-controller="Account">Cont Nou</a>
                         }
                     </div>
                 </div>
@@ -75,46 +88,42 @@
         </div>
     </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
-            // Această funcție calculează mereu cheia în funcție de cine este logat ACUM
-            const getActiveCartKey = () => "cart_@(User.Identity?.Name ?? "anonim")";
+        window.getActiveCartKey = () => "cart_@(User.Identity?.Name ?? "anonim")";
 
-            function adaugaInCos(id, nume, pret, imagine, categorieId, cantitate = 1) {
-                // Citim coșul proaspăt pentru a evita suprapunerea între sesiuni
-                let currentCart = JSON.parse(localStorage.getItem(getActiveCartKey())) || [];
-        
-                const existent = currentCart.find(p => p.id === id);
-                if (existent) {
-                    existent.cantitate += cantitate;
-                } else {
-                    currentCart.push({
-                        id: id, nume: nume, pret: pret, imagine: imagine,
-                        cantitate: cantitate, categorieId: categorieId
-                    });
-                }
-        
-                localStorage.setItem(getActiveCartKey(), JSON.stringify(currentCart));
-                actualizeazaBadge(); // Forțăm update-ul vizual
-                alert(`${cantitate} x ${nume} a fost adăugat în coș!`);
+        function adaugaInCos(id, nume, pret, imagine, categorieId, cantitate = 1) {
+            let currentCart = JSON.parse(localStorage.getItem(window.getActiveCartKey())) || [];
+
+            const existent = currentCart.find(p => p.id === id);
+            if (existent) {
+                existent.cantitate += cantitate;
+            } else {
+                currentCart.push({
+                    id: id, nume: nume, pret: pret, imagine: imagine,
+                    cantitate: cantitate, categorieId: categorieId
+                });
             }
 
-            function actualizeazaBadge() {
-                // Verificăm cine este utilizatorul logat în acest moment
-                const currentCart = JSON.parse(localStorage.getItem(getActiveCartKey())) || [];
-                const totalItems = currentCart.reduce((sum, p) => sum + p.cantitate, 0);
-        
-                const badge = document.getElementById('cart-count');
-                if (badge) {
-                    badge.innerText = totalItems; // Actualizăm cifra roșie
-                }
-            }
+            localStorage.setItem(window.getActiveCartKey(), JSON.stringify(currentCart));
+            window.actualizeazaBadge();
+            alert(`${cantitate} x ${nume} a fost adăugat în coș!`);
+        }
 
-            // Actualizăm badge-ul de fiecare dată când se încarcă orice pagină
-            document.addEventListener('DOMContentLoaded', actualizeazaBadge);
+        window.actualizeazaBadge = function() {
+            const currentCart = JSON.parse(localStorage.getItem(window.getActiveCartKey())) || [];
+            const totalItems = currentCart.reduce((sum, p) => sum + p.cantitate, 0);
+
+            const badge = document.getElementById('cart-count');
+            if (badge) {
+                badge.innerText = totalItems;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', window.actualizeazaBadge);
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

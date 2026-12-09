@@ -8,16 +8,18 @@
     var currentUser = await UserManager.GetUserAsync(User);
     var puncteSql = currentUser?.PuncteFidelitate ?? 0;
     var numeComplet = currentUser?.NumeComplet ?? "Utilizator Fresh Market";
+
+    // Fallback pe un avatar implicit dacă utilizatorul nu și-a setat o imagine încă
+    var imagineProfil = currentUser?.ImagineProfilUrl ?? "/imagini/default-avatar.png";
 }
 
 <div class="container mt-5">
     <div class="row">
-        <!-- CARD PROFIL -->
         <div class="col-md-4">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                 <div class="bg-success p-5 text-center text-white">
-                    <div class="rounded-circle border border-4 border-white d-inline-block mb-3" style="width: 100px; height: 100px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;">
-                        <i class="bi bi-person-fill fs-1"></i>
+                    <div class="mb-3 d-inline-block">
+                        <img id="profile-img-display" src="@imagineProfil" class="rounded-circle border border-4 border-white shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" alt="Profil" />
                     </div>
                     <h4 id="display-nume" class="fw-bold mb-0">@numeComplet</h4>
                     <p class="small text-white-50">@userEmail</p>
@@ -42,7 +44,6 @@
             </div>
         </div>
 
-        <!-- ISTORIC COMENZI -->
         <div class="col-md-8">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
                 <h5 class="fw-bold mb-4 text-dark d-flex align-items-center">
@@ -66,7 +67,6 @@
     </div>
 </div>
 
-<!-- MODAL EDITARE PROFIL & PAROLA -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow">
@@ -75,10 +75,16 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <form id="editProfileForm">
+                <form id="editProfileForm" asp-controller="Account" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Nume Complet</label>
                         <input type="text" id="inputNume" class="form-control rounded-3" value="@numeComplet">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Imagine Profil (Nouă)</label>
+                        <input type="file" id="inputImagine" class="form-control rounded-3" accept="image/png, image/jpeg, image/jpg">
+                        <small class="text-muted small d-block mt-1">Sunt permise doar fișiere .png, .jpg sau .jpeg de max. 2MB.</small>
                     </div>
 
                     <hr class="my-4">
@@ -112,19 +118,31 @@
             const numeNou = document.getElementById('inputNume').value;
             const pCurenta = document.getElementById('inputParolaCurenta').value;
             const pNoua = document.getElementById('inputParolaNoua').value;
+            const fisierImagine = document.getElementById('inputImagine').files[0];
+
+            if (fisierImagine && fisierImagine.size > 2 * 1024 * 1024) {
+                statusDiv.className = "alert alert-danger mt-2";
+                statusDiv.innerText = "Imaginea selectată depășește dimensiunea maximă de 2MB.";
+                statusDiv.classList.remove('d-none');
+                return;
+            }
 
             btn.disabled = true;
             btn.innerText = "Se salvează...";
 
+            const formData = new FormData();
+            formData.append('nume', numeNou);
+            formData.append('parolaCurenta', pCurenta);
+            formData.append('parolaNoua', pNoua);
+
+            if (fisierImagine) {
+                formData.append('imagineProfil', fisierImagine);
+            }
+
             try {
                 const response = await fetch('/Account/UpdateProfile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nume: numeNou,
-                        parolaCurenta: pCurenta,
-                        parolaNoua: pNoua
-                    })
+                    body: formData
                 });
 
                 const result = await response.json();
@@ -134,12 +152,19 @@
                     statusDiv.innerText = "Profil actualizat cu succes!";
                     statusDiv.classList.remove('d-none');
                     document.getElementById('display-nume').innerText = numeNou;
-                    
+
+                    if (result.imagineUrl) {
+                        document.getElementById('profile-img-display').src = result.imagineUrl;
+                        const navbarAvatar = document.getElementById('nav-avatar-img');
+                        if (navbarAvatar) navbarAvatar.src = result.imagineUrl;
+                    }
+
                     setTimeout(() => {
                         bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
                         statusDiv.classList.add('d-none');
                         document.getElementById('inputParolaCurenta').value = '';
                         document.getElementById('inputParolaNoua').value = '';
+                        document.getElementById('inputImagine').value = '';
                     }, 1500);
                 } else {
                     statusDiv.className = "alert alert-danger mt-2";
