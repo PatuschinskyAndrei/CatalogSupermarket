@@ -1,0 +1,77 @@
+﻿@page
+@model CatalogSupermarket.Pages.GestiuneProducatoriModel
+@{
+    ViewData["Title"] = "Gestiune Producători";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success fw-bold border-bottom border-3 border-success pb-2">Administrare Producători</h2>
+        <a asp-page="/Branduri" class="btn btn-outline-secondary shadow-sm">← Înapoi la Branduri</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold">Înregistrare Producător Nou</h5>
+                </div>
+                <div class="card-body p-4 bg-light text-start">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label asp-for="ProducatorNou.Nume" class="form-label fw-bold">Nume Companie</label>
+                            <input asp-for="ProducatorNou.Nume" class="form-control border-success" placeholder="Ex: Napolact, Agricola..." required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ProducatorNou.TaraOrigine" class="form-label fw-bold">Țară Origine</label>
+                            <input asp-for="ProducatorNou.TaraOrigine" class="form-control border-success" placeholder="Ex: România" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm py-2">Înregistrează Partener</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-bold text-center">Parteneri Înregistrați</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th class="ps-3 text-success small fw-bold text-uppercase">Nume</th>
+                                    <th class="text-success small fw-bold text-uppercase">Origine</th>
+                                    <th class="text-end pe-3 text-success small fw-bold text-uppercase">Acțiuni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ProducatoriExistenti != null && Model.ProducatoriExistenti.Any())
+                                {
+                                    foreach (var p in Model.ProducatoriExistenti)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 fw-bold">@p.Nume</td>
+                                            <td>@p.TaraOrigine</td>
+                                            <td class="text-end pe-3">
+                                                <form asp-page-handler="Delete" asp-route-id="@p.Id" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Ștergi producătorul?')">Șterge</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="3" class="text-center py-5 text-muted">Niciun producător în listă.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

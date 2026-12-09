@@ -1,0 +1,24 @@
+﻿@model CatalogSupermarket.Models.Producator
+
+<div class="container">
+    <h1>Înregistrare Producător</h1>
+    <hr />
+    <div class="row">
+        <div class="col-md-4">
+            <form asp-action="Create" method="post">
+                <div class="form-group mb-3">
+                    <label asp-for="Nume" class="control-label"></label>
+                    <input asp-for="Nume" class="form-control" />
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="TaraOrigine" class="control-label">Țară Origine</label>
+                    <input asp-for="TaraOrigine" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <input type="submit" value="Înregistrează" class="btn btn-success" />
+                    <a asp-action="Index" class="btn btn-secondary">Înapoi</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,17 +1,42 @@
 ﻿@page
-@model BranduriModel
+@model CatalogSupermarket.Pages.BranduriModel
 @{
     ViewData["Title"] = "Branduri Proprii";
 }
 
 <div class="container mt-4">
-    <div class="row align-items-center">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-success">Brandurile Noastre</h1>
+        <p class="lead">Calitate garantată sub marca proprie Fresh Market.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
         <div class="col-md-6">
-            <h2 class="fw-bold text-success">Produsele Noastre Exclusive</h2>
-            <p>Calitate premium la prețuri de producător, verificate în laboratoarele proprii.</p>
+            <div class="card h-100 border-0 shadow-sm bg-light">
+                <div class="card-body p-4">
+                    <h3 class="text-success fw-bold">🍃 EcoFresh</h3>
+                    <p>Produse organice, cultivate fără pesticide, direct de la fermierii noștri parteneri.</p>
+                </div>
+            </div>
         </div>
         <div class="col-md-6">
-            <img src="~/imagini/branduri.jpeg" class="img-fluid rounded shadow" alt="Branduri Proprii">
+            <div class="card h-100 border-0 shadow-sm bg-light">
+                <div class="card-body p-4">
+                    <h3 class="text-success fw-bold">🧀 Tradiții Locale</h3>
+                    <p>Rețete autentice românești, de la brânzeturi maturate la mezeluri crud-uscate.</p>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <hr class="my-5" />
+
+    <div class="text-center p-5 border rounded bg-white shadow-sm">
+        <h3 class="mb-3 fw-bold">Gestiune Producători & Branduri</h3>
+        <p class="text-muted">Secțiune administrativă pentru înregistrarea partenerilor noi.</p>
+
+        <a asp-page="/GestiuneProducatori" class="btn btn-success btn-lg px-5 fw-bold shadow">
+            + Administrare Producători
+        </a>
     </div>
 </div>

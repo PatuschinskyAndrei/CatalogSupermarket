@@ -1,0 +1,81 @@
+﻿@page
+@model CatalogSupermarket.Pages.GestiuneCategoriiModel
+@{
+    ViewData["Title"] = "Administrare Categorii";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success fw-bold border-bottom border-3 border-success pb-2">Gestiune Bază de Date: Categorii</h2>
+        <a asp-page="/Categorii" class="btn btn-outline-secondary shadow-sm">Înapoi la Raioane</a>
+    </div>
+
+    <div class="row">
+        @* --- FORMULARUL (Stânga) --- *@
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0 fw-bold text-center">Adaugă Categorie Nouă</h4>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <form method="post">
+                        <div class="mb-3 text-start">
+                            <label asp-for="CategorieNoua.Nume" class="form-label fw-bold">Nume Raion</label>
+                            <input asp-for="CategorieNoua.Nume" class="form-control border-success" placeholder="Ex: Panificație" required />
+                        </div>
+                        <div class="mb-3 text-start">
+                            <label asp-for="CategorieNoua.Descriere" class="form-label fw-bold">Descriere Detaliată</label>
+                            <textarea asp-for="CategorieNoua.Descriere" class="form-control border-success" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm py-2">Salvează în Sistem</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @* --- LISTA (Dreapta) --- *@
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3 text-center">
+                    <h4 class="mb-0 fw-bold">Categorii Existente</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top shadow-sm">
+                                <tr>
+                                    <th class="ps-3 text-success text-uppercase small fw-bold">Nume</th>
+                                    <th class="text-success text-uppercase small fw-bold">Descriere</th>
+                                    <th class="text-end pe-3 text-success text-uppercase small fw-bold">Acțiuni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.CategoriiExistente != null && Model.CategoriiExistente.Any())
+                                {
+                                    foreach (var cat in Model.CategoriiExistente)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 fw-bold">@cat.Nume</td>
+                                            <td class="small text-muted text-wrap">@cat.Descriere</td>
+                                            <td class="text-end pe-3">
+                                                <form asp-page-handler="Delete" asp-route-id="@cat.Id" method="post" style="display:inline;">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sigur doriți să ștergeți?')">
+                                                        Șterge
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="3" class="text-center py-5 text-muted italic">Nicio categorie salvată în baza de date.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

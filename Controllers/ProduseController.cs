@@ -1,22 +1,23 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CatalogSupermarket.Data;
 using CatalogSupermarket.Models;
+using CatalogSupermarket.Services;
 
 namespace CatalogSupermarket.Controllers
 {
     public class ProduseController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        // 1. Înlocuim ApplicationDbContext cu IProdusService (Cerința: 2p)
+        private readonly IProdusService _produsService;
 
-        public ProduseController(ApplicationDbContext context)
+        public ProduseController(IProdusService produsService)
         {
-            _context = context;
+            _produsService = produsService;
         }
 
+        // 2. Afișarea listei folosind Serviciul
         public async Task<IActionResult> Index()
         {
-            var produse = await _context.Produse.Include(p => p.Categorie).ToListAsync();
+            var produse = await _produsService.GetToateProduseleAsync();
             return View(produse);
         }
 
@@ -25,27 +26,26 @@ namespace CatalogSupermarket.Controllers
             return View();
         }
 
+        // 3. Crearea folosind Serviciul
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Produs produs)
         {
+            // ModelState.IsValid verifică adnotările din clasa Model (dacă există)
             if (ModelState.IsValid)
             {
-                _context.Add(produs);
-                await _context.SaveChangesAsync();
+                await _produsService.CreeazaProdusAsync(produs);
                 return RedirectToAction(nameof(Index));
             }
             return View(produs);
         }
 
+        // 4. Ștergerea folosind Serviciul
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
-            var produs = await _context.Produse.FirstOrDefaultAsync(m => m.Id == id);
-            if (produs == null) return NotFound();
 
-            _context.Produse.Remove(produs);
-            await _context.SaveChangesAsync();
+            await _produsService.StergeProdusAsync(id.Value);
             return RedirectToAction(nameof(Index));
         }
     }

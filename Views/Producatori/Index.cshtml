@@ -1,0 +1,30 @@
+﻿@model IEnumerable<CatalogSupermarket.Models.Producator>
+
+<div class="container">
+    <h1>Producători</h1>
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Adaugă Producător</a>
+    </p>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Nume Producător</th>
+                <th>Țară Origine</th>
+                <th>Acțiuni</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nume</td>
+                    <td>@item.TaraOrigine</td>
+                    <td>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Șterge</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

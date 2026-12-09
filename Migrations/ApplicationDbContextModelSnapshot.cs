@@ -127,12 +127,17 @@ namespace CatalogSupermarket.Migrations
                     b.Property<decimal>("Pret")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("ProducatorId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Stoc")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategorieId");
+
+                    b.HasIndex("ProducatorId");
 
                     b.ToTable("Produse");
                 });
@@ -187,7 +192,13 @@ namespace CatalogSupermarket.Migrations
                         .WithMany("Produse")
                         .HasForeignKey("CategorieId");
 
+                    b.HasOne("CatalogSupermarket.Models.Producator", "Producator")
+                        .WithMany()
+                        .HasForeignKey("ProducatorId");
+
                     b.Navigation("Categorie");
+
+                    b.Navigation("Producator");
                 });
 
             modelBuilder.Entity("CatalogSupermarket.Models.Recenzie", b =>

@@ -1,14 +1,24 @@
-using Microsoft.EntityFrameworkCore;
 using CatalogSupermarket.Data;
+using CatalogSupermarket.Repositories;
+using CatalogSupermarket.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Adăugăm suport pentru ambele tipuri de pagini
-builder.Services.AddRazorPages(); // Pentru site-ul tău inițial (banner, branduri)
-builder.Services.AddControllersWithViews(); // Pentru CRUD-ul cu baze de date
+builder.Services.AddRazorPages(); 
+builder.Services.AddControllersWithViews(); 
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IProdusRepository, ProdusRepository>();
+builder.Services.AddScoped<IProdusService, ProdusService>();
+
+builder.Services.AddScoped<ICategorieRepository, CategorieRepository>();
+builder.Services.AddScoped<ICategorieService, CategorieService>();
+
+builder.Services.AddScoped<IProducatorRepository, ProducatorRepository>();
+builder.Services.AddScoped<IProducatorService, ProducatorService>();
 
 var app = builder.Build();
 
@@ -24,11 +34,8 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
 
-// CONFIGURARE RUTE:
-// 1. Aceasta linie caută automat Index.cshtml din folderul Pages la pornire:
 app.MapRazorPages();
 
-// 2. Aceasta linie permite accesul la tabelul de Produse când scrii /Produse în browser:
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
