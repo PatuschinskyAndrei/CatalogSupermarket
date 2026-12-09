@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using CatalogSupermarket.Models;
 using CatalogSupermarket.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CatalogSupermarket.Controllers
 {
+    [Authorize(Roles = "Admin")] // Doar Adminii pot gestiona producătorii
     public class ProducatoriController : Controller
     {
         private readonly IProducatorService _producatorService;
@@ -13,9 +15,10 @@ namespace CatalogSupermarket.Controllers
             _producatorService = producatorService;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
-            var producatori = await _producatorService.GetTotiProducatoriiAsync();
+            var producatori = await _producatorService.GetToateAsync();
             return View(producatori);
         }
 
@@ -30,7 +33,7 @@ namespace CatalogSupermarket.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _producatorService.CreeazaProducatorAsync(producator);
+                await _producatorService.AdaugaAsync(producator);
                 return RedirectToAction(nameof(Index));
             }
             return View(producator);
@@ -38,7 +41,7 @@ namespace CatalogSupermarket.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
-            await _producatorService.StergeProducatorAsync(id);
+            await _producatorService.StergeAsync(id);
             return RedirectToAction(nameof(Index));
         }
     }

@@ -6,23 +6,23 @@
 
 <div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-5">
                 <div class="row g-0">
                     <div class="col-md-5 bg-success d-flex align-items-center justify-content-center p-4">
                         <div class="text-white text-center">
                             <h2 class="fw-bold">Opinia ta contează!</h2>
                             <p>Ajută-ne să devenim mai buni pentru tine.</p>
-                            <img src="~/imagini/feedback.jpeg" class="img-fluid rounded mt-3 shadow" alt="Feedback"
+                            <img src="/imagini/feedback.jpeg" class="img-fluid rounded mt-3 shadow" alt="Feedback"
                                  onerror="this.src='https://via.placeholder.com/300?text=Imagine+Feedback'">
                         </div>
                     </div>
                     <div class="col-md-7">
                         <div class="card-body p-5">
-                            <form>
+                            <form id="feedbackForm">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Cum evaluezi experiența ta?</label>
-                                    <select class="form-select border-success">
+                                    <select id="notaRecenzie" class="form-select border-success">
                                         <option value="5">⭐⭐⭐⭐⭐ Excelent</option>
                                         <option value="4">⭐⭐⭐⭐ Foarte Bine</option>
                                         <option value="3">⭐⭐⭐ Mediu</option>
@@ -31,19 +31,87 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label fw-bold">Magazinul vizitat</label>
-                                    <input type="text" class="form-control" placeholder="Ex: FreshMarket București">
-                                </div>
-                                <div class="mb-3">
                                     <label class="form-label fw-bold">Mesajul tău</label>
-                                    <textarea class="form-control" rows="4" placeholder="Spune-ne ce ți-a plăcut sau ce putem îmbunătăți..."></textarea>
+                                    <textarea id="comentariuRecenzie" class="form-control border-success" rows="4"
+                                              placeholder="Spune-ne ce ți-a plăcut sau ce putem îmbunătăți..."></textarea>
                                 </div>
-                                <button type="button" class="btn btn-success w-100 fw-bold py-2" onclick="alert('Mulțumim pentru feedback!')">Trimite Feedback</button>
+                                <button type="button" class="btn btn-success w-100 fw-bold py-2" onclick="salveazaRecenzie()">
+                                    Trimite Feedback
+                                </button>
                             </form>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Zona de afișare recenzii din SQL -->
+            <h4 class="fw-bold mb-4"><i class="bi bi-chat-left-text me-2"></i>Recenzii recente</h4>
+            <div id="lista-recenzii" class="row g-3">
+                <p class="text-muted">Se încarcă recenziile...</p>
+            </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Funcția care salvează în dbo.Recenzii
+        async function salveazaRecenzie() {
+            const comentariu = document.getElementById('comentariuRecenzie').value;
+            const nota = document.getElementById('notaRecenzie').value;
+
+            if (!comentariu) {
+                alert("Te rugăm să scrii un comentariu.");
+                return;
+            }
+
+            const payload = {
+                comentariu: comentariu,
+                nota: parseInt(nota),
+                produsId: null // Feedback general
+            };
+
+            try {
+                const response = await fetch('/Produse/TrimiteRecenzie', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('Mulțumim pentru feedback!');
+                    document.getElementById('comentariuRecenzie').value = '';
+                    incarcaRecenzii(); // Reîncărcăm lista instant
+                }
+            } catch (error) {
+                console.error("Eroare:", error);
+            }
+        }
+
+        // Funcția care citește din dbo.Recenzii
+        async function incarcaRecenzii() {
+            const response = await fetch('/Produse/GetToateRecenziile');
+            const date = await response.json();
+            const container = document.getElementById('lista-recenzii');
+
+            if (date.length === 0) {
+                container.innerHTML = '<p class="text-muted">Încă nu există recenzii. Fii primul care lasă una!</p>';
+                return;
+            }
+
+            container.innerHTML = date.map(r => `
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-success">${r.numeUtilizator}</strong>
+                            <span class="text-warning small">${'⭐'.repeat(r.nota)}</span>
+                        </div>
+                        <p class="mb-0 text-muted small italic">"${r.comentariu}"</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', incarcaRecenzii);
+    </script>
+}

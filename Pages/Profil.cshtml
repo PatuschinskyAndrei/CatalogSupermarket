@@ -1,47 +1,187 @@
 ﻿@page
-@model CatalogSupermarket.Pages.ProfilModel
+@using CatalogSupermarket.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 @{
     ViewData["Title"] = "Profilul Meu";
+    var userEmail = User.Identity?.Name ?? "utilizator@email.com";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var puncteSql = currentUser?.PuncteFidelitate ?? 0;
+    var numeComplet = currentUser?.NumeComplet ?? "Utilizator Fresh Market";
 }
 
 <div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-header bg-success py-4 text-center">
-                    <img src="~/imagini/profil_user.jpeg" class="rounded-circle border border-4 border-white shadow"
-                         style="width: 120px; height: 120px; object-fit: cover;" alt="Avatar"
-                         onerror="this.src='https://via.placeholder.com/120/cccccc/ffffff?text=User'">
+    <div class="row">
+        <!-- CARD PROFIL -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="bg-success p-5 text-center text-white">
+                    <div class="rounded-circle border border-4 border-white d-inline-block mb-3" style="width: 100px; height: 100px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-person-fill fs-1"></i>
+                    </div>
+                    <h4 id="display-nume" class="fw-bold mb-0">@numeComplet</h4>
+                    <p class="small text-white-50">@userEmail</p>
                 </div>
-                <div class="card-body p-5">
-                    <h2 class="text-center fw-bold mb-4">Informații Cont</h2>
-
-                    <div class="row mb-3 border-bottom pb-2">
-                        <div class="col-sm-4 fw-bold text-muted">Nume Complet:</div>
-                        <div class="col-sm-8 fw-bold text-dark">Popescu Ion</div>
+                <div class="card-body p-4 text-center">
+                    <div class="bg-light rounded-3 p-3 mb-4 border border-warning shadow-sm">
+                        <span class="text-muted small fw-bold d-block text-uppercase">Puncte Fidelitate (SQL)</span>
+                        <span class="fs-2 fw-bold text-dark"><span id="profile-puncte">@puncteSql</span> Pct</span>
+                        <i class="bi bi-star-fill text-warning fs-3 ms-2"></i>
                     </div>
 
-                    <div class="row mb-3 border-bottom pb-2">
-                        <div class="col-sm-4 fw-bold text-muted">Adresă Email:</div>
-                        <div class="col-sm-8 text-primary">ion.popescu@gmail.com</div>
-                    </div>
+                    <button class="btn btn-outline-success w-100 mb-2 py-2 fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#editModal">
+                        <i class="bi bi-pencil-square me-2"></i> Editează Profil
+                    </button>
 
-                    <div class="row mb-3 border-bottom pb-2">
-                        <div class="col-sm-4 fw-bold text-muted">Membru din:</div>
-                        <div class="col-sm-8">01 Martie 2026</div>
-                    </div>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                        <button type="submit" class="btn btn-outline-danger w-100 py-2 fw-bold rounded-3">
+                            <i class="bi bi-box-arrow-right me-2"></i> Deconectare
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-                    <div class="row mb-4">
-                        <div class="col-sm-4 fw-bold text-muted">Puncte Fidelitate:</div>
-                        <div class="col-sm-8"><span class="badge bg-warning text-dark fs-6">450 Puncte</span></div>
-                    </div>
-
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
-                        <button class="btn btn-outline-success px-4" type="button">Editează Profil</button>
-                        <button class="btn btn-danger px-4" type="button">Deconectare</button>
-                    </div>
+        <!-- ISTORIC COMENZI -->
+        <div class="col-md-8">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+                <h5 class="fw-bold mb-4 text-dark d-flex align-items-center">
+                    <i class="bi bi-clock-history me-2 text-success"></i> Istoric Comenzi (SQL)
+                </h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border-light">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Data</th>
+                                <th>Suma</th>
+                                <th>Status</th>
+                                <th>Puncte</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comenzi-istoric"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- MODAL EDITARE PROFIL & PAROLA -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Setări Cont</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editProfileForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Nume Complet</label>
+                        <input type="text" id="inputNume" class="form-control rounded-3" value="@numeComplet">
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="small fw-bold text-uppercase text-muted mb-3">Schimbă Parola (Opțional)</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Parola Curentă</label>
+                        <input type="password" id="inputParolaCurenta" class="form-control rounded-3" placeholder="********">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Parola Nouă</label>
+                        <input type="password" id="inputParolaNoua" class="form-control rounded-3" placeholder="********">
+                    </div>
+
+                    <div id="statusMesaj" class="alert d-none small py-2"></div>
+
+                    <button type="button" onclick="salveazaProfil()" class="btn btn-success w-100 py-2 fw-bold rounded-3 mt-2">
+                        Salvează Modificările
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function salveazaProfil() {
+            const btn = event.target;
+            const statusDiv = document.getElementById('statusMesaj');
+            const numeNou = document.getElementById('inputNume').value;
+            const pCurenta = document.getElementById('inputParolaCurenta').value;
+            const pNoua = document.getElementById('inputParolaNoua').value;
+
+            btn.disabled = true;
+            btn.innerText = "Se salvează...";
+
+            try {
+                const response = await fetch('/Account/UpdateProfile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nume: numeNou,
+                        parolaCurenta: pCurenta,
+                        parolaNoua: pNoua
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.className = "alert alert-success mt-2";
+                    statusDiv.innerText = "Profil actualizat cu succes!";
+                    statusDiv.classList.remove('d-none');
+                    document.getElementById('display-nume').innerText = numeNou;
+                    
+                    setTimeout(() => {
+                        bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                        statusDiv.classList.add('d-none');
+                        document.getElementById('inputParolaCurenta').value = '';
+                        document.getElementById('inputParolaNoua').value = '';
+                    }, 1500);
+                } else {
+                    statusDiv.className = "alert alert-danger mt-2";
+                    statusDiv.innerText = result.message;
+                    statusDiv.classList.remove('d-none');
+                }
+            } catch (e) {
+                console.error(e);
+                alert("A apărut o eroare la comunicarea cu serverul.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Salvează Modificările";
+            }
+        }
+
+        async function incarcaIstoricComenzi() {
+            try {
+                const response = await fetch('/Produse/GetIstoricComenzi');
+                const comenzi = await response.json();
+                const tbody = document.getElementById('comenzi-istoric');
+                tbody.innerHTML = '';
+
+                if (!comenzi || comenzi.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4">Nicio comandă găsită.</td></tr>';
+                    return;
+                }
+
+                comenzi.forEach(c => {
+                    const row = `
+                        <tr>
+                            <td class="small fw-bold">${new Date(c.dataComanda).toLocaleString('ro-RO')}</td>
+                            <td class="text-success fw-bold">${c.total.toFixed(2)} lei</td>
+                            <td><span class="badge bg-success-subtle text-success border px-3 py-2">${c.status || 'Finalizată'}</span></td>
+                            <td class="text-warning fw-bold">+${c.puncteAcumulate}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            } catch (error) {
+                console.error("Eroare istoric:", error);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', incarcaIstoricComenzi);
+    </script>
+}

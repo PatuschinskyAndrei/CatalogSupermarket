@@ -1,0 +1,56 @@
+﻿@page "/Account/Login"
+@model CatalogSupermarket.Pages.Account.LoginModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Fresh Market</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #00a651 0%, #007d3d 100%);
+            min-height: 100vh;
+        }
+
+        .login-card {
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card login-card p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-cart4 text-success fs-1"></i>
+                        <h3 class="fw-bold text-success mt-2">FRESH MARKET</h3>
+                    </div>
+                    <form method="post">
+                        <div asp-validation-summary="All" class="text-danger small"></div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">EMAIL</label>
+                            <input asp-for="Input.Email" class="form-control bg-light border-0" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">PAROLĂ</label>
+                            <input asp-for="Input.Password" type="password" class="form-control bg-light border-0" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm rounded-3">CONECTARE</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="/Account/Register" class="text-muted small">Nu ai cont? Înregistrează-te</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

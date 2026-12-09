@@ -1,19 +1,25 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using CatalogSupermarket.Models;
 
 namespace CatalogSupermarket.Data
 {
-    public class ApplicationDbContext : DbContext
+    // Modificat: Folosim ApplicationUser în loc de IdentityUser
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options) { }
+            : base(options)
+        {
+        }
 
-        public DbSet<Categorie> Categorii { get; set; }
-        public DbSet<Produs> Produse { get; set; }
-        public DbSet<Producator> Producatori { get; set; }
+        public DbSet<Categorie> Categorii { get; set; } = default!;
+        public DbSet<Produs> Produse { get; set; } = default!;
+        public DbSet<Producator> Producatori { get; set; } = default!;
         public DbSet<Comanda> Comenzi { get; set; }
-        public DbSet<DetaliiComanda> DetaliiComenzi { get; set; }
+        public DbSet<DetaliiComanda> DetaliiComenzi { get; set; } = default!;
         public DbSet<Recenzie> Recenzii { get; set; }
+        public DbSet<Voucher> Vouchere { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

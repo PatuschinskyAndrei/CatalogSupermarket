@@ -23,24 +23,28 @@ namespace CatalogSupermarket.Pages
 
         public async Task OnGetAsync()
         {
-            ProducatoriExistenti = await _producatorService.GetTotiProducatoriiAsync();
+            // MODIFICAT: GetToateAsync()
+            ProducatoriExistenti = await _producatorService.GetToateAsync();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
             {
-                ProducatoriExistenti = await _producatorService.GetTotiProducatoriiAsync();
+                // MODIFICAT: GetToateAsync()
+                ProducatoriExistenti = await _producatorService.GetToateAsync();
                 return Page();
             }
 
-            await _producatorService.CreeazaProducatorAsync(ProducatorNou);
+            // MODIFICAT: AdaugaAsync()
+            await _producatorService.AdaugaAsync(ProducatorNou);
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            await _producatorService.StergeProducatorAsync(id);
+            // MODIFICAT: StergeAsync()
+            await _producatorService.StergeAsync(id);
             return RedirectToPage();
         }
     }

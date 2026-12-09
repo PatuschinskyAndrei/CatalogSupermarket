@@ -11,5 +11,8 @@
         public Categorie? Categorie { get; set; }
         public int? ProducatorId { get; set; }
         public Producator? Producator { get; set; }
+
+        // Aceasta trebuie sa coincida cu coloana din SQL
+        public string? ImagineUrl { get; set; }
     }
 }

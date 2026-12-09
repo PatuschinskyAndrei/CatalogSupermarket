@@ -29,14 +29,18 @@
         </div>
     </div>
 
-    <hr class="my-5" />
+    @* AFIȘĂM GESTIUNEA DOAR DACĂ UTILIZATORUL ESTE ADMIN *@
+    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        <hr class="my-5" />
 
-    <div class="text-center p-5 border rounded bg-white shadow-sm">
-        <h3 class="mb-3 fw-bold">Gestiune Producători & Branduri</h3>
-        <p class="text-muted">Secțiune administrativă pentru înregistrarea partenerilor noi.</p>
+        <div class="text-center p-5 border rounded bg-white shadow-sm">
+            <h3 class="mb-3 fw-bold">Gestiune Producători & Branduri</h3>
+            <p class="text-muted">Secțiune administrativă pentru înregistrarea partenerilor noi.</p>
 
-        <a asp-page="/GestiuneProducatori" class="btn btn-success btn-lg px-5 fw-bold shadow">
-            + Administrare Producători
-        </a>
-    </div>
+            <a asp-page="/GestiuneProducatori" class="btn btn-success btn-lg px-5 fw-bold shadow">
+                + Administrare Producători
+            </a>
+        </div>
+    }
 </div>

@@ -12,12 +12,10 @@ namespace CatalogSupermarket.Pages
         public CategoriiModel(ICategorieService categorieService)
         {
             _categorieService = categorieService;
-            // Inițializăm proprietățile pentru a evita erorile de tip "non-nullable"
             CategoriiExistente = new List<Categorie>();
             CategorieNoua = new Categorie();
         }
 
-        // Adăugăm = default! sau new List<Categorie>() pentru a liniști compilatorul
         public IEnumerable<Categorie> CategoriiExistente { get; set; } = new List<Categorie>();
 
         [BindProperty]
@@ -25,26 +23,29 @@ namespace CatalogSupermarket.Pages
 
         public async Task OnGetAsync()
         {
-            CategoriiExistente = await _categorieService.GetToateCategoriileAsync();
+            // MODIFICAT: GetToateAsync()
+            CategoriiExistente = await _categorieService.GetToateAsync();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
-            // Verificăm dacă modelul e valid (ignoram validările de navigare dacă e cazul)
             if (!ModelState.IsValid)
             {
-                CategoriiExistente = await _categorieService.GetToateCategoriileAsync();
+                // MODIFICAT: GetToateAsync()
+                CategoriiExistente = await _categorieService.GetToateAsync();
                 return Page();
             }
 
-            await _categorieService.CreeazaCategorieAsync(CategorieNoua);
+            // MODIFICAT: AdaugaAsync()
+            await _categorieService.AdaugaAsync(CategorieNoua);
 
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            await _categorieService.StergeCategorieAsync(id);
+            // MODIFICAT: StergeAsync()
+            await _categorieService.StergeAsync(id);
             return RedirectToPage();
         }
     }

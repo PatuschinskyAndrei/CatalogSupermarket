@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using CatalogSupermarket.Models;
 using CatalogSupermarket.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CatalogSupermarket.Controllers
 {
+    [Authorize(Roles = "Admin")] // Doar Adminii pot gestiona categoriile
     public class CategoriiController : Controller
     {
         private readonly ICategorieService _categorieService;
@@ -13,22 +15,17 @@ namespace CatalogSupermarket.Controllers
             _categorieService = categorieService;
         }
 
-        // Afișează lista simplă (dacă mai folosești pagina Index separat)
+        [AllowAnonymous] // Oricine poate vedea lista de categorii (dacă e nevoie)
         public async Task<IActionResult> Index()
         {
-            var categorii = await _categorieService.GetToateCategoriileAsync();
+            var categorii = await _categorieService.GetToateAsync();
             return View(categorii);
         }
 
-        // MODIFICAT: Încarcă lista de categorii pentru a fi afișată lângă formular
         public async Task<IActionResult> Create()
         {
-            // Luăm datele reale din baza de date prin Service
-            var listaCategorii = await _categorieService.GetToateCategoriileAsync();
-
-            // Le punem în "curierul" ViewBag pentru a le trimite la pagină
+            var listaCategorii = await _categorieService.GetToateAsync();
             ViewBag.CategoriiExistente = listaCategorii;
-
             return View();
         }
 
@@ -38,23 +35,16 @@ namespace CatalogSupermarket.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _categorieService.CreeazaCategorieAsync(categorie);
-
-                // Opțional: Te poți întoarce la Index sau rămâne pe Create 
-                // pentru a vedea lista actualizată imediat
+                await _categorieService.AdaugaAsync(categorie);
                 return RedirectToAction(nameof(Create));
             }
-
-            // Dacă datele nu sunt valide, trebuie să reîncărcăm lista pentru a nu primi eroare în View
-            ViewBag.CategoriiExistente = await _categorieService.GetToateCategoriileAsync();
+            ViewBag.CategoriiExistente = await _categorieService.GetToateAsync();
             return View(categorie);
         }
 
         public async Task<IActionResult> Delete(int id)
         {
-            await _categorieService.StergeCategorieAsync(id);
-
-            // Te trimite înapoi la pagina de Create (unde ai formularul + lista)
+            await _categorieService.StergeAsync(id);
             return RedirectToAction(nameof(Create));
         }
     }

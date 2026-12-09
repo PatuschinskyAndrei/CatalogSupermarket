@@ -1,8 +1,38 @@
 ﻿@page
-@model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Politica de Confidențialitate";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container mt-5">
+    <div class="card shadow-sm border-0 rounded-4 p-5">
+        <h1 class="text-success fw-bold mb-4"><i class="bi bi-shield-lock me-2"></i>@ViewData["Title"]</h1>
+        
+        <p class="lead text-muted">Ultima actualizare: @DateTime.Now.ToString("dd.MM.yyyy")</p>
+        <hr class="my-4">
+
+        <section class="mb-4">
+            <h4 class="fw-bold text-dark">1. Informații Generale</h4>
+            <p>CatalogSupermarket (Fresh Market) respectă confidențialitatea vizitatorilor săi și se asigură că datele cu caracter personal sunt prelucrate în siguranță.</p>
+        </section>
+
+        <section class="mb-4">
+            <h4 class="fw-bold text-dark">2. Datele colectate</h4>
+            <ul>
+                <li>Numele și adresa de email pentru identificarea în sistem.</li>
+                <li>Punctele de fidelitate acumulate prin comenzi.</li>
+                <li>Produsele marcate ca "Favorite" (stocate local pentru personalizarea experienței).</li>
+            </ul>
+        </section>
+
+        <section class="mb-4">
+            <h4 class="fw-bold text-dark">3. Securitate</h4>
+            <p>Utilizăm tehnologii de criptare de ultimă generație furnizate de Microsoft ASP.NET Core Identity pentru a asigura integritatea contului dumneavoastră.</p>
+        </section>
+
+        <div class="alert alert-success-subtle border-success-subtle mt-5">
+            <p class="mb-0 small text-success">
+                <i class="bi bi-info-circle me-2"></i> Continuarea utilizării serviciilor Fresh Market reprezintă acceptarea acestor termeni.
+            </p>
+        </div>
+    </div>
+</div>

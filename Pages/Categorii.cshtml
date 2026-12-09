@@ -5,6 +5,7 @@
 }
 
 <div class="container mt-4">
+    @* ACEASTĂ SECȚIUNE ESTE VIZIBILĂ PENTRU TOȚI *@
     <div class="row mb-5 align-items-center bg-light p-4 rounded shadow-sm">
         <div class="col-md-6">
             <h2 class="display-5 fw-bold text-success">Ghidul Nutrițional</h2>
@@ -17,41 +18,50 @@
 
     <h3 class="mb-4 text-center">Răsfoiește Raioanele</h3>
     <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        <!-- 🍎 Fructe & Legume (ID 1) -->
         <div class="col">
-            <div class="card h-100 border-success shadow-sm">
+            <div class="card h-100 border-success shadow-sm border-2">
                 <div class="card-body text-center">
                     <h5 class="card-title fw-bold">🍎 Fructe & Legume</h5>
-                    <p class="card-text small">Sursa ta zilnică de vitamine, direct de la producători.</p>
-                    <a href="#" class="btn btn-success btn-sm">Vezi Raion</a>
+                    <p class="card-text small text-muted">Sursa ta zilnică de vitamine, direct de la producători.</p>
+                    <a asp-controller="Produse" asp-action="Raion" asp-route-id="1" class="btn btn-success btn-sm px-4 fw-bold">Vezi Raion</a>
                 </div>
             </div>
         </div>
+
+        <!-- 🥛 Lactate & Brânzeturi (ID 3) -->
         <div class="col">
-            <div class="card h-100 border-primary shadow-sm">
+            <div class="card h-100 border-primary shadow-sm border-2">
                 <div class="card-body text-center">
                     <h5 class="card-title fw-bold">🥛 Lactate & Brânzeturi</h5>
-                    <p class="card-text small">Lapte proaspăt și selecție de brânzeturi artizanale.</p>
-                    <a href="#" class="btn btn-primary btn-sm">Vezi Raion</a>
+                    <p class="card-text small text-muted">Lapte proaspăt și selecție de brânzeturi.</p>
+                    <a asp-controller="Produse" asp-action="Raion" asp-route-id="3" class="btn btn-primary btn-sm px-4 fw-bold">Vezi Raion</a>
                 </div>
             </div>
         </div>
+
+        <!-- 🥩 Măcelărie (ID 2) -->
         <div class="col">
-            <div class="card h-100 border-danger shadow-sm">
+            <div class="card h-100 border-danger shadow-sm border-2">
                 <div class="card-body text-center">
                     <h5 class="card-title fw-bold">🥩 Măcelărie</h5>
-                    <p class="card-text small">Carne proaspătă și preparate cu origine controlată.</p>
-                    <a href="#" class="btn btn-danger btn-sm">Vezi Raion</a>
+                    <p class="card-text small text-muted">Carne proaspătă și preparate cu origine controlată.</p>
+                    <a asp-controller="Produse" asp-action="Raion" asp-route-id="2" class="btn btn-danger btn-sm px-4 fw-bold">Vezi Raion</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="text-center mt-5 mb-5 p-4 border rounded bg-white shadow-sm">
-        <h3 class="mb-3 text-success fw-bold">Administrare Categortii</h3>
-        <p class="text-muted">Dacă doriți să gestionați baza de date (adăugare/ștergere), accesați panoul de mai jos:</p>
+    @* AFIȘĂM ADMINISTRAREA DOAR DACĂ UTILIZATORUL ESTE ADMIN *@
+    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        <div class="text-center mt-5 mb-5 p-4 border rounded bg-white shadow-sm">
+            <h3 class="mb-3 text-success fw-bold">Administrare Categorii</h3>
+            <p class="text-muted">Dacă doriți să gestionați baza de date (adăugare/ștergere), accesați panoul de mai jos:</p>
 
-        <a asp-page="/GestiuneCategorii" class="btn btn-success btn-lg px-5 fw-bold shadow">
-            + Accesează Gestiune Categorii
-        </a>
-    </div>
+            <a asp-page="/GestiuneCategorii" class="btn btn-success btn-lg px-5 fw-bold shadow">
+                + Accesează Gestiune Categorii
+            </a>
+        </div>
+    }
 </div>

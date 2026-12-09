@@ -1,52 +1,237 @@
 ﻿@page
-@model CatalogSupermarket.Pages.ComandaModel
 @{
-    ViewData["Title"] = "Cum Comanzi Online";
+    ViewData["Title"] = "Finalizare Comandă";
+    var userEmail = User.Identity?.Name ?? "anonim";
 }
 
 <div class="container mt-4">
-    <div class="text-center mb-5">
-        <h2 class="display-5 fw-bold text-primary">Comandă Simplu și Rapid</h2>
-        <p class="lead">Urmează cei 4 pași de mai jos pentru a primi produsele tale preferate direct la ușă.</p>
-    </div>
+    <h2 class="fw-bold mb-4 text-success"><i class="bi bi-cart-check"></i> Finalizare Comandă</h2>
 
-    <div class="row g-4 text-center">
-        <div class="col-md-3">
-            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
-                <div class="display-4 text-primary mb-3">1</div>
-                <h5>Alege Produsele</h5>
-                <p class="small text-muted">Răsfoiește catalogul și adaugă în coș tot ce ai nevoie.</p>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- 1. LISTA PRODUSE -->
+            <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+                <h5 class="fw-bold mb-4">Produsele tale</h5>
+                <div id="cart-list-container"></div>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
-                <div class="display-4 text-primary mb-3">2</div>
-                <h5>Finalizează Plata</h5>
-                <p class="small text-muted">Plătește în siguranță cu cardul sau alege plata la livrare.</p>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
-                <div class="display-4 text-primary mb-3">3</div>
-                <h5>Noi Pregătim</h5>
-                <p class="small text-muted">Personalul nostru alege cele mai proaspete produse pentru tine.</p>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
-                <div class="display-4 text-primary mb-3">4</div>
-                <h5>Livrare Rapidă</h5>
-                <p class="small text-muted">Curierul ajunge la tine în maximum 60 de minute.</p>
-            </div>
-        </div>
-    </div>
 
-    <div class="row mt-5">
-        <div class="col-12">
-            <div class="rounded-4 overflow-hidden shadow-lg border border-5 border-white">
-                <img src="~/imagini/comanda_online.jpeg" class="w-100" style="max-height: 400px; object-fit: cover;"
-                     alt="Livrare Online" onerror="this.src='https://via.placeholder.com/1200x400?text=Imagine+Comanda+Online+Aici'">
+            <!-- 2. VOUCHERE -->
+            <div class="bg-white p-4 rounded-4 shadow-sm border mb-4 border-warning">
+                <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-ticket-perforated"></i> Aplică Voucher Reducere</h5>
+                <div class="d-flex gap-2">
+                    <select id="selectVoucher" class="form-select border-warning shadow-sm">
+                        <option value="">Fără voucher selectat</option>
+                    </select>
+                    <button class="btn btn-warning fw-bold px-4 shadow-sm" onclick="window.aplicaVoucher()">APLICĂ</button>
+                </div>
+                <div id="voucher-status" class="mt-2 small fw-bold" style="display:none;"></div>
+            </div>
+
+            <!-- 3. METODĂ DE PLATĂ & LIVRARE -->
+            <div class="bg-white p-4 rounded-4 shadow-sm border">
+                <h5 class="fw-bold mb-4">Metodă de Plată & Livrare</h5>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">Adresă de Livrare</label>
+                    <input type="text" id="adresaLivrare" class="form-control rounded-3" placeholder="Strada, Număr, Oraș...">
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input type="radio" class="btn-check" name="plata" id="plataCash" value="cash" checked onclick="window.toggleCard(false)">
+                        <label class="btn btn-outline-success w-100 py-3 fw-bold" for="plataCash">💵 Cash la livrare</label>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="radio" class="btn-check" name="plata" id="plataCard" value="card" onclick="window.toggleCard(true)">
+                        <label class="btn btn-outline-success w-100 py-3 fw-bold" for="plataCard">💳 Card Online</label>
+                    </div>
+                </div>
+
+                <!-- ZONA DATE CARD (Ascunsă implicit) -->
+                <div id="zonaCard" style="display: none;" class="mt-4 p-3 bg-light rounded-3 border">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Număr Card</label>
+                        <input type="text" class="form-control" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Expirație</label>
+                            <input type="text" class="form-control" placeholder="MM/YY">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">CVC</label>
+                            <input type="password" class="form-control" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SUMAR PLATĂ -->
+        <div class="col-lg-4">
+            <div class="bg-light p-4 rounded-4 shadow-sm border sticky-top" style="top: 20px;">
+                <h5 class="fw-bold mb-3">Sumar Plată</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <span id="subtotal-val">0.00 lei</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-danger fw-bold">
+                    <span>Reducere:</span>
+                    <span id="reducere-val">-0.00 lei</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fs-5 fw-bold">Total:</span>
+                    <span id="total-val" class="fs-5 fw-bold text-success">0.00 lei</span>
+                </div>
+                <button class="btn btn-success w-100 py-3 fw-bold rounded-3 shadow mt-3" onclick="window.trimiteComanda()">
+                    TRIMITE COMANDA
+                </button>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        const getCartKey = () => "cart_@userEmail";
+
+        // Funcție pentru afișarea/ascunderea zonei de card
+        window.toggleCard = function(show) {
+            const zona = document.getElementById('zonaCard');
+            if (zona) zona.style.display = show ? 'block' : 'none';
+        };
+
+        window.aplicaVoucher = function() {
+            const voucherSelect = document.getElementById('selectVoucher');
+            const statusDiv = document.getElementById('voucher-status');
+            if (!voucherSelect.value) {
+                alert("Selectează un voucher!");
+                return;
+            }
+            window.randeazaPaginaComanda();
+            statusDiv.style.display = "block";
+            statusDiv.className = "mt-2 small fw-bold text-success";
+            statusDiv.innerText = "✓ Voucher aplicat!";
+        };
+
+        window.updateQty = function(id, delta) {
+            let cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            let item = cart.find(p => p.id == id);
+            if (item) {
+                item.cantitate += delta;
+                if (item.cantitate <= 0) cart = cart.filter(p => p.id != id);
+                localStorage.setItem(getCartKey(), JSON.stringify(cart));
+                window.randeazaPaginaComanda();
+                if(window.actualizeazaBadge) window.actualizeazaBadge();
+            }
+        };
+
+        window.removeItem = function(id) {
+            let cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            cart = cart.filter(p => p.id != id);
+            localStorage.setItem(getCartKey(), JSON.stringify(cart));
+            window.randeazaPaginaComanda();
+            if(window.actualizeazaBadge) window.actualizeazaBadge();
+        };
+
+        window.randeazaPaginaComanda = function() {
+            const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            const container = document.getElementById('cart-list-container');
+            const voucher = document.getElementById('selectVoucher').selectedOptions[0];
+            const catId = (voucher && voucher.value) ? voucher.getAttribute('data-category') : null;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 px-4 rounded-4 border-2 border-secondary-subtle bg-light" style="border-style: dashed !important;">
+                        <i class="bi bi-cart-x display-1 text-secondary-subtle"></i>
+                        <h4 class="fw-bold text-secondary mt-3">Coșul tău este gol</h4>
+                        <a href="/Categorii" class="btn btn-success rounded-pill px-4 mt-3 fw-bold">ÎNAPOI LA CUMPĂRĂTURI</a>
+                    </div>`;
+                document.getElementById('subtotal-val').innerText = '0.00 lei';
+                document.getElementById('reducere-val').innerText = '-0.00 lei';
+                document.getElementById('total-val').innerText = '0.00 lei';
+                if(window.actualizeazaBadge) window.actualizeazaBadge();
+                return;
+            }
+
+            let subtotal = 0, reducereTotal = 0, html = '';
+
+            cart.forEach(p => {
+                let pretTotal = parseFloat(p.pret) * p.cantitate;
+                subtotal += pretTotal;
+                let reducereP = (catId && p.categorieId == catId) ? pretTotal * 0.3 : 0;
+                reducereTotal += reducereP;
+
+                html += `
+                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                    <img src="${p.imagine}" class="rounded" style="width: 70px; height: 70px; object-fit: contain;">
+                    <div class="ms-3 flex-grow-1">
+                        <h6 class="fw-bold mb-1">${p.nume}</h6>
+                        <div class="d-flex align-items-center">
+                            <button class="btn btn-sm btn-outline-secondary px-2 py-0 fw-bold" onclick="window.updateQty(${p.id}, -1)">-</button>
+                            <span class="mx-2 fw-bold">${p.cantitate}</span>
+                            <button class="btn btn-sm btn-outline-secondary px-2 py-0 fw-bold" onclick="window.updateQty(${p.id}, 1)">+</button>
+                            <button class="btn btn-link btn-sm text-danger ms-3 p-0" onclick="window.removeItem(${p.id})">Șterge</button>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="${reducereP > 0 ? 'text-decoration-line-through text-muted small' : 'fw-bold'}">${pretTotal.toFixed(2)} lei</div>
+                        ${reducereP > 0 ? `<div class="fw-bold text-danger">${(pretTotal - reducereP).toFixed(2)} lei</div>` : ''}
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('subtotal-val').innerText = subtotal.toFixed(2) + ' lei';
+            document.getElementById('reducere-val').innerText = "-" + reducereTotal.toFixed(2) + " lei";
+            document.getElementById('total-val').innerText = (subtotal - reducereTotal).toFixed(2) + ' lei';
+        };
+
+        window.trimiteComanda = async function() {
+            const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            if (cart.length === 0) return alert("Coșul este gol!");
+            if (document.getElementById('adresaLivrare').value.trim() === "") return alert("Introdu adresa de livrare!");
+
+            const payload = {
+                total: parseFloat(document.getElementById('total-val').innerText),
+                voucherFolositId: document.getElementById('selectVoucher').value || null
+            };
+
+            try {
+                const response = await fetch('/Produse/SalveazaComanda', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    localStorage.removeItem(getCartKey());
+                    if(window.actualizeazaBadge) window.actualizeazaBadge();
+                    window.location.href = '/Profil';
+                } else {
+                    alert("Eroare la trimiterea comenzii.");
+                }
+            } catch (e) {
+                alert("Eroare de conexiune.");
+            }
+        };
+
+        // Încărcare vouchere la start
+        async function initVouchere() {
+            try {
+                const res = await fetch('/Produse/GetVouchereActive');
+                const v = await res.json();
+                const sel = document.getElementById('selectVoucher');
+                v.forEach(x => {
+                    let cId = x.tipReducere.includes("Fructe") ? 1 : x.tipReducere.includes("Măcelărie") ? 2 : 3;
+                    sel.innerHTML += `<option value="${x.id}" data-category="${cId}">Voucher 30% ${x.tipReducere}</option>`;
+                });
+            } catch(e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initVouchere();
+            window.randeazaPaginaComanda();
+        });
+    </script>
+}

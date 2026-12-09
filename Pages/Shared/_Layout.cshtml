@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CatalogSupermarket</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CatalogSupermarket.styles.css" asp-append-version="true" />
 </head>
@@ -17,41 +17,105 @@
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-sbetween">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Index">Acasă</a></li>
                         <li class="nav-item"><a class="nav-link text-white" asp-controller="Categorii" asp-action="Index">Categorii</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" asp-page="/GestiuneProduse">Gestiune Produse</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" asp-page="/Branduri">Branduri Proprii</a></li>
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link text-white" asp-page="/GestiuneProduse">Gestiune Produse</a></li>
+                        }
+
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Comanda">Comandă Online</a></li>
                         <li class="nav-item"><a class="nav-link text-white" asp-page="/Feedback">Feedback</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-bold" asp-page="/Promotii">
+                                <i class="bi bi-gift-fill text-warning me-1"></i> Promoții
+                            </a>
+                        </li>
                     </ul>
+
                     <div class="navbar-text d-flex align-items-center">
-                        <div class="me-3 text-end" style="line-height: 1.1;">
-                            <span class="d-block fw-bold text-white">Popescu Ion</span>
-                            <small class="text-white-50">ion.popescu@gmail.com</small>
-                        </div>
-                        <a class="btn btn-warning btn-sm" asp-page="/Profil">Profil</a>
+                        <a asp-page="/Comanda" class="btn btn-outline-light border-0 position-relative me-3 p-2">
+                            <i class="bi bi-cart3 fs-5"></i>
+                            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="me-3 text-end" style="line-height: 1.1;">
+                                <span class="d-block fw-bold text-white">@User.Identity.Name</span>
+                                <small class="text-white-50">Utilizator Conectat</small>
+                            </div>
+                            <a class="btn btn-warning btn-sm me-2" asp-page="/Profil">Profil</a>
+                            <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-light btn-sm" asp-page="/Account/Login">Conectare</a>
+                        }
                     </div>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer text-muted text-center py-3">
         <div class="container">
-            &copy; 2026 - CatalogSupermarket - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; 2026 - CatalogSupermarket - <a asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+            // Această funcție calculează mereu cheia în funcție de cine este logat ACUM
+            const getActiveCartKey = () => "cart_@(User.Identity?.Name ?? "anonim")";
+
+            function adaugaInCos(id, nume, pret, imagine, categorieId, cantitate = 1) {
+                // Citim coșul proaspăt pentru a evita suprapunerea între sesiuni
+                let currentCart = JSON.parse(localStorage.getItem(getActiveCartKey())) || [];
+        
+                const existent = currentCart.find(p => p.id === id);
+                if (existent) {
+                    existent.cantitate += cantitate;
+                } else {
+                    currentCart.push({
+                        id: id, nume: nume, pret: pret, imagine: imagine,
+                        cantitate: cantitate, categorieId: categorieId
+                    });
+                }
+        
+                localStorage.setItem(getActiveCartKey(), JSON.stringify(currentCart));
+                actualizeazaBadge(); // Forțăm update-ul vizual
+                alert(`${cantitate} x ${nume} a fost adăugat în coș!`);
+            }
+
+            function actualizeazaBadge() {
+                // Verificăm cine este utilizatorul logat în acest moment
+                const currentCart = JSON.parse(localStorage.getItem(getActiveCartKey())) || [];
+                const totalItems = currentCart.reduce((sum, p) => sum + p.cantitate, 0);
+        
+                const badge = document.getElementById('cart-count');
+                if (badge) {
+                    badge.innerText = totalItems; // Actualizăm cifra roșie
+                }
+            }
+
+            // Actualizăm badge-ul de fiecare dată când se încarcă orice pagină
+            document.addEventListener('DOMContentLoaded', actualizeazaBadge);
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

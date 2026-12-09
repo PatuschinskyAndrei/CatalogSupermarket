@@ -23,24 +23,28 @@ namespace CatalogSupermarket.Pages
 
         public async Task OnGetAsync()
         {
-            CategoriiExistente = await _categorieService.GetToateCategoriileAsync();
+            // MODIFICAT: GetToateAsync()
+            CategoriiExistente = await _categorieService.GetToateAsync();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
             {
-                CategoriiExistente = await _categorieService.GetToateCategoriileAsync();
+                // MODIFICAT: GetToateAsync()
+                CategoriiExistente = await _categorieService.GetToateAsync();
                 return Page();
             }
 
-            await _categorieService.CreeazaCategorieAsync(CategorieNoua);
+            // MODIFICAT: AdaugaAsync()
+            await _categorieService.AdaugaAsync(CategorieNoua);
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            await _categorieService.StergeCategorieAsync(id);
+            // MODIFICAT: StergeAsync()
+            await _categorieService.StergeAsync(id);
             return RedirectToPage();
         }
     }

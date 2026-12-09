@@ -1,0 +1,233 @@
+﻿@model IEnumerable<CatalogSupermarket.Models.Produs>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var userEmail = User.Identity?.Name ?? "anonim";
+}
+
+<div class="container-fluid mt-4" style="background-color: #fcfcfc; min-height: 100vh;">
+    <div class="row px-lg-5">
+
+        <!-- SIDEBAR FILTRE (Stanga) -->
+        <div class="col-md-3 col-lg-2 pe-md-4 border-end">
+            <div class="mb-4">
+                <button onclick="history.back()" class="btn btn-link text-success p-0 d-flex align-items-center text-decoration-none fw-bold">
+                    <i class="bi bi-arrow-left-short fs-4"></i> Inapoi
+                </button>
+            </div>
+
+            <div class="pt-2">
+                <h6 class="fw-bold d-flex justify-content-between align-items-center mb-3">
+                    Căutare <i class="bi bi-search text-muted small"></i>
+                </h6>
+                <div class="input-group input-group-sm mb-3">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="searchInput" class="form-control border-start-0"
+                           placeholder="Cauta produs..." list="sugestiiProduse" autocomplete="off">
+                    <datalist id="sugestiiProduse"></datalist>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZONA PRODUSE (Dreapta) -->
+        <div class="col-md-9 col-lg-10 ps-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-success">Acasă</a></li>
+                        <li class="breadcrumb-item active">@ViewBag.TitluRaion</li>
+                    </ol>
+                </nav>
+                <div class="d-flex align-items-center">
+                    <span class="small me-2 text-muted">Sortează după</span>
+                    <select id="sortSelect" class="form-select form-select-sm fw-bold border-0" style="width: auto; cursor:pointer;">
+                        <option value="recomandate">Recomandate</option>
+                        <option value="favorite">❤️ Favorite</option>
+                        <option value="pret-crescator">Preț crescător</option>
+                        <option value="pret-descrescator">Preț descrescător</option>
+                    </select>
+                </div>
+            </div>
+
+            <h4 class="fw-bold mb-4">@ViewBag.TitluRaion - <span class="fw-normal text-muted fs-6">Alege produsele de care ai nevoie</span></h4>
+
+            <!-- GRID PRODUSE -->
+            <div id="productsGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                @foreach (var produs in Model)
+                {
+                    <div class="col product-item" data-id="@produs.Id" data-pret="@produs.Pret.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 position-relative p-2 product-card">
+                            
+                            <button class="btn position-absolute top-0 end-0 m-2 p-0 border-0 bg-transparent btn-wishlist" 
+                                    onclick="toggleFavorite(@produs.Id, this)">
+                                <i class="bi bi-heart text-muted fs-5"></i>
+                            </button>
+
+                            <div class="text-center p-3">
+                                <img src="@produs.ImagineUrl" 
+                                     class="img-fluid" 
+                                     style="height: 160px; object-fit: contain;" 
+                                     alt="@produs.Nume"
+                                     onerror="this.src='/imagini/catalog_banner.png';">
+                            </div>
+
+                            <div class="card-body d-flex flex-column pt-1">
+                                <h6 class="card-title fw-normal small text-dark mb-1" style="height: 40px; overflow: hidden;">@produs.Nume</h6>
+                                <p class="text-success fw-bold mb-3" style="font-size: 0.7rem;">În stoc</p>
+
+                                <div class="mt-auto">
+                                    <div class="price-box mb-3">
+                                        <h5 class="fw-bold mb-0">@produs.Pret <small class="fs-6">lei</small></h5>
+                                        <span class="text-muted" style="font-size: 0.65rem;">@produs.Pret.ToString("F2") lei/kg</span>
+                                    </div>
+                                    
+                                    <!-- SELECTOR CANTITATE SI BUTON ADAUGARE -->
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="number" id="qty-@produs.Id" class="form-control form-control-sm text-center rounded-3 fw-bold border-success-subtle" 
+                                               value="1" min="1" max="99" style="width: 60px;">
+                                        
+                                        <button class="btn btn-success rounded-3 shadow-sm flex-grow-1 py-1 fw-bold"
+                                                onclick="preparaAdaugare(@produs.Id, '@produs.Nume', @produs.Pret.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), '@produs.ImagineUrl', @(produs.CategorieId ?? 0))">
+                                            <i class="bi bi-cart-plus-fill me-1"></i> Adaugă
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card { transition: all 0.2s ease; cursor: pointer; }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important; }
+    .btn-success { background-color: #00a651; border: none; }
+    .btn-success:hover { background-color: #008541; }
+    .btn-link:hover { color: #008541 !important; transform: translateX(-3px); transition: all 0.2s ease; }
+    .btn-wishlist i { transition: transform 0.2s ease, color 0.2s ease; }
+    .btn-wishlist:hover i { transform: scale(1.2); }
+</style>
+
+@section Scripts {
+    <script>
+        const userKey = "favorites_@userEmail";
+        const searchInput = document.getElementById('searchInput');
+        const datalist = document.getElementById('sugestiiProduse');
+        const sortSelect = document.getElementById('sortSelect');
+        const productsGrid = document.getElementById('productsGrid');
+
+        // FUNCTIE PENTRU CANTITATE
+        function preparaAdaugare(id, nume, pret, imagine, categorieId) {
+            const qtyInput = document.getElementById(`qty-${id}`);
+            const cantitate = parseInt(qtyInput.value);
+
+            if (isNaN(cantitate) || cantitate < 1) {
+                alert("Introduceți o cantitate validă!");
+                return;
+            }
+
+            // Apelăm funcția din _Layout care acum suportă cantitate
+            adaugaInCos(id, nume, pret, imagine, categorieId, cantitate);
+            
+            // Resetăm la 1 după adăugare
+            qtyInput.value = 1;
+        }
+
+        function getFavorites() {
+            return JSON.parse(localStorage.getItem(userKey)) || [];
+        }
+
+        function toggleFavorite(id, btn) {
+            let favorites = getFavorites();
+            const icon = btn.querySelector('i');
+            
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(favId => favId !== id);
+                icon.classList.replace('bi-heart-fill', 'bi-heart');
+                icon.classList.replace('text-danger', 'text-muted');
+            } else {
+                favorites.push(id);
+                icon.classList.replace('bi-heart', 'bi-heart-fill');
+                icon.classList.replace('text-muted', 'text-danger');
+            }
+            
+            localStorage.setItem(userKey, JSON.stringify(favorites));
+
+            if (sortSelect.value === 'favorite' && !favorites.includes(id)) {
+                btn.closest('.product-item').style.display = 'none';
+            }
+        }
+
+        function applyFavoriteIcons() {
+            const favorites = getFavorites();
+            document.querySelectorAll('.product-item').forEach(item => {
+                const id = parseInt(item.getAttribute('data-id'));
+                if (favorites.includes(id)) {
+                    const icon = item.querySelector('.btn-wishlist i');
+                    if(icon) {
+                        icon.classList.replace('bi-heart', 'bi-heart-fill');
+                        icon.classList.replace('text-muted', 'text-danger');
+                    }
+                }
+            });
+        }
+
+        sortSelect.addEventListener('change', function () {
+            const items = Array.from(productsGrid.querySelectorAll('.product-item'));
+            const type = this.value;
+            const favorites = getFavorites();
+
+            if (type === 'recomandate') {
+                location.reload();
+                return;
+            }
+
+            if (type === 'favorite') {
+                items.forEach(item => {
+                    const id = parseInt(item.getAttribute('data-id'));
+                    item.style.display = favorites.includes(id) ? 'block' : 'none';
+                });
+                return;
+            }
+
+            items.forEach(item => item.style.display = 'block');
+
+            items.sort((a, b) => {
+                const pretA = parseFloat(a.getAttribute('data-pret'));
+                const pretB = parseFloat(b.getAttribute('data-pret'));
+                return type === 'pret-crescator' ? pretA - pretB : pretB - pretA;
+            });
+
+            items.forEach(item => productsGrid.appendChild(item));
+        });
+
+        searchInput.addEventListener('input', async function () {
+            const query = this.value.toLowerCase();
+            const cards = document.querySelectorAll('.product-item');
+
+            if (query.length >= 2) {
+                try {
+                    const response = await fetch(`/Produse/GetSugestii?term=${encodeURIComponent(query)}`);
+                    const sugestii = await response.json();
+                    datalist.innerHTML = '';
+                    sugestii.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item;
+                        datalist.appendChild(option);
+                    });
+                } catch (e) { console.error(e); }
+            }
+
+            cards.forEach(col => {
+                const numeProdus = col.querySelector('.card-title').innerText.toLowerCase();
+                col.style.display = numeProdus.includes(query) ? 'block' : 'none';
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', applyFavoriteIcons);
+    </script>
+}

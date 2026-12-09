@@ -1,0 +1,43 @@
+﻿@page
+@{
+    Layout = null; // Nu afișăm navba-ul pe pagina de login
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>Login - Fresh Market</title>
+</head>
+<body class="bg-light">
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+        <div class="card shadow p-4" style="width: 400px; border-radius: 15px;">
+            <h3 class="text-center fw-bold text-success mb-4">FRESH MARKET</h3>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Email</label>
+                    <input type="email" id="loginEmail" class="form-control" value="ion.popescu@gmail.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Parolă</label>
+                    <input type="password" id="loginPass" class="form-control" value="123456" required>
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">CONECTARE</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Simulează salvarea sesiunii
+            const user = {
+                nume: "Popescu Ion",
+                email: document.getElementById('loginEmail').value,
+                puncte: localStorage.getItem('freshmarket_puncte') || 366
+            };
+            localStorage.setItem('freshmarket_user', JSON.stringify(user));
+            window.location.href = '/Index'; // Mergi la magazin
+        });
+    </script>
+</body>
+</html>
